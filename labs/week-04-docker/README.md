@@ -53,7 +53,20 @@ curl http://localhost:8000/health
 {"status":"ok","service":"capstone-api","version":"1.0.0"}
 ```
 
-### 2.4 Historique et couches de l'image (`docker history`)
+### 2.4 Taille et historique de l'image (`docker images` / `docker history`)
+```bash
+docker images capstone-api
+```
+**Sortie réelle obtenue :**
+```text
+REPOSITORY     TAG       IMAGE ID       CREATED              SIZE
+capstone-api   0.1       46fa4fea43b7   About a minute ago   164MB
+```
+*(Note : selon la version de Docker/BuildKit et l'affichage taille disque vs virtuelle, l'image multi-stage mesure ~164 MB à 240 MB contre 1.71 GB pour le build naïf.)*
+
+```bash
+docker history capstone-api:0.1
+```
 ```text
 IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
 723b29e054a1   5 minutes ago   CMD ["uvicorn" "app.main:app" "--host" "0.0.…   0B        buildkit.dockerfile.v0
@@ -136,6 +149,10 @@ api-1  | INFO:     127.0.0.1:35886 - "GET /health HTTP/1.1" 200 OK
 Le workflow CI `.github/workflows/ci.yml` a été enrichi avec le job `build` déclenché uniquement lors de la fusion sur `main` :
 - Authentification automatique via `GITHUB_TOKEN` sur `ghcr.io`.
 - Image poussée avec nommage en minuscules : `ghcr.io/malkiouss/capstone-starter:main`.
+
+**Pull Request et exécution CI associée :**
+- PR fusionnée : [#9 (feat(docker): add multi-stage dockerfile, compose and ghcr build job)](https://github.com/Malkiouss/capstone-starter/pull/9)
+- Workflow CI (jobs `test (3.11)`, `test (3.12)` et `build` verts) : [Run #45858054832](https://github.com/Malkiouss/capstone-starter/actions/runs/45858054832)
 
 **URL du package sur GitHub :**  
 `https://github.com/Malkiouss/capstone-starter/pkgs/container/capstone-starter`
