@@ -136,3 +136,20 @@ Le log d'échec du Run #44573636273 :
 | Échec de téléchargement des artefacts (`upload-artifact`) après un test rouge | L'étape d'upload par défaut ne s'exécute que si les étapes précédentes ont réussi (`success()`). | Ajouter la directive conditionnelle `if: always()` sur l'étape `upload-artifact` pour garantir la publication des rapports de test en toute circonstance. |
 | Nom de status check introuvable dans la protection de branche | Les workflows matriciels génèrent des contextes dynamiques incluant les arguments de la matrice et les jobs appelés. | Inspecter le nom réel via `gh pr checks <PR_NUMBER>` avant de le déclarer dans `contexts`. |
 | Actionlint signale des erreurs de syntaxe sur `workflow_call` | Syntaxe obsolète ou confusion entre `workflow_dispatch` et `workflow_call`. | Définir clairement les `inputs` sous `workflow_call` avec types explicites (`type: string`). |
+
+## Vérification du 23 décembre
+
+Le workflow appelle lint-test.yml pour 3.11 et 3.12. Les artefacts portent chacun la version dans leur nom. Le test local sur 3.12 donne deux succès. Pour la protection, ouvrir la PR, relever les deux noms complets affichés dans Checks puis sélectionner ces contextes dans les règles de main. Le nom générique test ne suffit pas.
+
+Les jobs du run public 45858054832 ont les noms exacts `test (3.11) / lint-test` et `test (3.12) / lint-test`. Tous deux ont la conclusion success. Le run 44573636273 a bien la conclusion failure. Pour attribuer un gain au cache, garder le même commit, comparer des runs avec hit et miss identifiés, et isoler setup/install des tests. Le chiffre historique seul ne permet pas d’estimer la variabilité du runner.
+
+## Livrables du barème sur 20
+
+La fiche énumère quatre critères sans attribuer de points par critère. Les cases ouvertes indiquent la preuve restante.
+
+- [x] Lien du run CI vert. Run 45858054832 vérifié.
+- [ ] Capture d’un run rouge puis corrige. Joindre les deux captures du run volontaire.
+- [ ] Temps avant/apres cache. Mesures historiques dans le rapport ; vérifier hit/miss.
+- [x] Qualite : etapes reproductibles (README), commits propres, aucun secret. Matrice et workflow réutilisable présents.
+
+Les actions de l’équipe sont regroupées dans [TODO-HUMAIN](../../docs/TODO-HUMAIN.md).
