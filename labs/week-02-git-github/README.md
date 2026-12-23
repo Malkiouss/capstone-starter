@@ -202,3 +202,22 @@ ainsi que la version courante (`1.0.0`). Cela facilite l'observabilité et le di
 | `mergeStateStatus: DIRTY` sur GitHub | Modifications concurrentes sur les mêmes lignes de code. | Rebaser localement sur `origin/main` (`git fetch origin && git rebase origin/main`), résoudre les conflits, puis repousser. |
 | Fichier `.env` présent dans `git status` | Fichier de secrets non ignoré ou préalablement indexé. | Vérifier `.gitignore` et exécuter `git rm --cached .env` si déjà suivi. Ne jamais commiter de secret. |
 | Rebase bloqué dans un éditeur interactif sous Windows | `core.editor` ou variable `GIT_EDITOR` non configurée pour un terminal non-interactif. | Utiliser `git commit --no-edit` ou configurer `git config core.editor true`. |
+
+## Contrôle du dépôt actuel
+
+Le journal contient 69db37c (fusion du modèle de PR) et 15fd0c4 (fusion de feat/b). La réponse publique de GitHub confirme la clôture de ces PR. Les règles actuelles et les droits des propriétaires déclarés doivent être vérifiés dans Settings par un membre habilité. La revue croisée demande l’identité du relecteur réel.
+
+L’API publique renvoie User pour Malkiouss et une liste vide pour les reviews de la PR 4. Les deux équipes @Malkiouss/dev-lead et @Malkiouss/ops-lead ne correspondent donc pas à des équipes d’organisation. CODEOWNERS désigne le propriétaire du dépôt en attendant les comptes des responsables d’équipe. Une fusion ancienne ne prouve pas une approbation.
+
+## Livrables du barème sur 20
+
+La fiche énumère quatre critères sans attribuer de points par critère. Les cases ouvertes indiquent la preuve restante.
+
+- [x] Lien d’une PR fusionnee. PR 2 fusionnée dans le journal Git.
+- [ ] Capture des regles de protection. Capturer les règles effectives.
+- [x] Compte rendu de resolution de conflit (5 lignes). Résolution en cinq lignes dans ce rapport.
+- [ ] Qualite : etapes reproductibles (README), commits propres, aucun secret. Modèle et CODEOWNERS vérifiés, revue croisée à obtenir.
+
+Les actions de l’équipe sont regroupées dans [TODO-HUMAIN](../../docs/TODO-HUMAIN.md).
+
+Rejeu dans un clone temporaire de main : la régression de /health est localisée par git bisect run pytest, « e409f10bcc7943b3d813c926633e82e466a8de5d is the first bad commit ». Après git revert, « 2 passed, 1 warning in 0.19s ». Les identifiants de cet essai appartiennent au clone temporaire.
