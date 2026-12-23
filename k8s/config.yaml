@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: api-settings, namespace: capstone}
+data: {APP_STAGE: local}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: api-local, namespace: capstone}
+type: Opaque

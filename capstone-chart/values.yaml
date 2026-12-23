@@ -1,0 +1,2 @@
+image: capstone-api:0.1
+replicas: 2
