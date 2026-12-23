@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: capstone-api:0.1
+          image: capstone-api:0.2
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef: {name: api-settings}

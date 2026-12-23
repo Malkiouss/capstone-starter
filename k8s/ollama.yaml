@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ollama, namespace: capstone}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ollama}}
+  template:
+    metadata: {labels: {app: ollama}}
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:0.11.4
+          ports: [{containerPort: 11434}]
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "2", memory: 3Gi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ollama, namespace: capstone}
+spec:
+  selector: {app: ollama}
+  ports: [{port: 11434, targetPort: 11434}]

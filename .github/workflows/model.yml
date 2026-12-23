@@ -1,0 +1,14 @@
+name: Model quality
+on: [pull_request]
+permissions: {contents: read}
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install mlflow scikit-learn pandas
+      - run: cp data/iris-source.csv data/train.csv
+      - run: python ml/train.py
+        env: {MLFLOW_TRACKING_URI: 'sqlite:///tracking.db'}

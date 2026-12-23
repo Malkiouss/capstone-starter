@@ -1,2 +1,2 @@
-image: capstone-api:0.1
+image: capstone-api:0.2
 replicas: 2
