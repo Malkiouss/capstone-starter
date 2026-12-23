@@ -169,3 +169,29 @@ Le workflow CI `.github/workflows/ci.yml` a été enrichi avec le job `build` d�
 | Échec du Healthcheck : `curl: command not found` | Les images de base `-slim` ou `alpine` n'embarquent pas `curl` par défaut. | Implémenter le healthcheck avec le module Python standard `urllib.request`. |
 | `denied: installation not allowed to Create organization package` sur GHCR | Nom du dépôt ou de l'organisation contenant des majuscules dans le tag GHCR. | Forcer la conversion en minuscules du tag d'image (`ghcr.io/malkiouss/capstone-starter:main`). |
 | Conteneur API démarré avant que Postgres ne soit prêt | `depends_on: [db]` attend uniquement le démarrage du conteneur et non la disponibilité effective du port 5432. | Utiliser `depends_on: db: condition: service_healthy` couplé à un healthcheck `pg_isready`. |
+
+## Contrôle de reproductibilité
+
+`docker compose config -q` termine avec le code 0 (Compose v5.3.1). Le run GHCR 45858054832 porte la conclusion success dans l’API publique. Les tailles 164 MB et 240 MB du compte rendu antérieur concernent des observations à réconcilier avant de calculer un gain. L’image naïve utilise aussi une base différente, ce qui empêche d’isoler l’effet du multi-stage.
+
+## Mesure locale complémentaire
+
+Même architecture arm64, même python:3.12-slim et mêmes dépendances. Le témoin installe les dépendances dans une seule étape avec le cache pip conservé. Le Dockerfile du projet évite le cache et copie seulement le préfixe installé. Sortie de docker inspect --format='{{.RepoTags}} {{.Size}}' :
+
+```text
+[capstone-api:tp04-baseline-dec23] 74556566
+[capstone-api:0.2] 57281651
+```
+
+Écart de 17 274 915 octets (23,2 % sur ce témoin). L’image 0.1 donne uid=1000(appuser) gid=1000(appuser). Les services api et db du projet Compose capstone-labs-dec23 sont tous deux healthy.
+
+## Livrables du barème sur 20
+
+La fiche énumère quatre critères sans attribuer de points par critère. Les cases ouvertes indiquent la preuve restante.
+
+- [x] Image et workflow dans le depot. Image et workflow présents, build local réussi.
+- [ ] docker compose up fonctionnel (capture). API et DB healthy ; capture à joindre.
+- [x] Comparaison de tailles. Comparaison arm64 mesurée.
+- [ ] Qualite : etapes reproductibles (README), commits propres, aucun secret. Tag GHCR en minuscules, revue à obtenir.
+
+Les actions de l’équipe sont regroupées dans [TODO-HUMAIN](../../docs/TODO-HUMAIN.md).
