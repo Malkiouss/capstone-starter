@@ -3,8 +3,14 @@ kind: Service
 metadata:
   namespace: capstone
   name: capstone-api
+  labels:
+    app: capstone-api
 spec:
-  selector: {app: capstone-api}
+  type: ClusterIP
+  selector:
+    app: capstone-api
   ports:
-    - port: 80
+    - name: http
+      port: 80
       targetPort: 8000
+      protocol: TCP
