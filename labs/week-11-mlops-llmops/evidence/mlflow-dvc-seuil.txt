@@ -1,0 +1,12 @@
+$ dvc status
+Data and pipelines are up to date.
+$ python ml/train.py
+C=0.1 accuracy=0.9667
+C=1.0 accuracy=1.0000
+$ MIN_ACCURACY=1.01 python ml/train.py
+Seuil accuracy 1.01 non atteint : modèle refusé
+code de sortie : 1
+
+--- runs lus par l'API MLflow
+838f3891 illustrious-crab-325 FINISHED [('C', '1.0'), ('split_seed', '0')] [('accuracy', 1.0)]
+871c5044 likeable-tern-672 FINISHED [('C', '0.1'), ('split_seed', '0')] [('accuracy', 0.9666666666666667)]
