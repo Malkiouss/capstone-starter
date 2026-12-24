@@ -1,0 +1,23 @@
+{
+  "protected": true,
+  "protection": {
+    "enabled": true,
+    "required_status_checks": {
+      "enforcement_level": "non_admins",
+      "contexts": [
+        "test (3.11) / lint-test",
+        "test (3.12) / lint-test"
+      ],
+      "checks": [
+        {
+          "context": "test (3.11) / lint-test",
+          "app_id": 15368
+        },
+        {
+          "context": "test (3.12) / lint-test",
+          "app_id": 15368
+        }
+      ]
+    }
+  }
+}
