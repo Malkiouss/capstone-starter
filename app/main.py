@@ -13,8 +13,10 @@ LAT = Histogram("http_request_duration_seconds", "Latence HTTP", ["path"])
 async def metrics_mw(request: Request, call_next):
     t0 = time.time()
     resp = await call_next(request)
-    REQS.labels(request.method, request.url.path, str(resp.status_code)).inc()
-    LAT.labels(request.url.path).observe(time.time() - t0)
+    # Modèle de route et non URL brute : la cardinalité des métriques reste bornée.
+    path = getattr(request.scope.get("route"), "path", "inconnu")
+    REQS.labels(request.method, path, str(resp.status_code)).inc()
+    LAT.labels(path).observe(time.time() - t0)
     return resp
 
 
@@ -52,7 +54,9 @@ def ask(prompt: str):
         response = requests.post(
             "http://ollama:11434/api/generate",
             json={"model": "llama3.2:1b", "prompt": prompt, "stream": False,
-                  "options": {"num_predict": 32}},
+                  "options": {"num_predict": 32, "num_ctx": 1024,
+                              # Égal à la limite CPU du pod Ollama ; 0 = choix automatique d'Ollama.
+                              "num_thread": int(os.getenv("OLLAMA_NUM_THREAD", "2"))}},
             timeout=(3, 120),
         )
         response.raise_for_status()

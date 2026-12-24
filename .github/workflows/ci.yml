@@ -6,9 +6,15 @@ on:
     branches:
       - main
 
+# Lecture seule par défaut ; seul le job build reçoit packages: write.
+permissions:
+  contents: read
+
 jobs:
   test:
     strategy:
+      # Une version rouge ne doit pas masquer le résultat de l'autre.
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.12"]
     uses: ./.github/workflows/lint-test.yml

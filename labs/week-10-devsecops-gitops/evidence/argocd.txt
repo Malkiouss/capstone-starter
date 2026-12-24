@@ -1,0 +1,21 @@
+$ kubectl -n argocd get applications
+NAME            SYNC STATUS   HEALTH STATUS
+capstone        Unknown       Healthy
+capstone-demo   Synced        Healthy
+09:13:11 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+$ kubectl scale deploy/capstone-api --replicas=5 -n capstone-gitops-demo
+deployment.apps/capstone-api scaled
+09:13:11 replicas=5 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+09:13:12 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+09:13:13 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+09:13:14 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+09:13:15 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+09:13:17 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+09:13:18 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+09:13:19 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
+# changement de révision Git publiée : feat/tp5-kubernetes
+application.argoproj.io/capstone-demo patched
+09:13:34 replicas=2 sync=Synced santé=Healthy révision=405a46c7571ca8de92d1a33914de1a684a6
+# changement de révision Git publiée : main
+application.argoproj.io/capstone-demo patched
+09:13:48 replicas=2 sync=Synced santé=Healthy révision=95a8658718ca9dbebe99960cb74c8ee51ed
