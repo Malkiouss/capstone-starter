@@ -1,16 +1,44 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  namespace: capstone
   name: capstone-api
+  labels:
+    app: capstone-api
 spec:
   replicas: 2
   selector:
-    matchLabels: {app: capstone-api}
+    matchLabels:
+      app: capstone-api
   template:
     metadata:
-      labels: {app: capstone-api}
+      labels:
+        app: capstone-api
     spec:
       containers:
         - name: api
           image: capstone-api:0.1
-          ports: [{containerPort: 8000}]
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
