@@ -16,3 +16,23 @@ metadata: {name: ops-agent-readonly, namespace: capstone}
 subjects:
   - {kind: ServiceAccount, name: ops-agent, namespace: capstone}
 roleRef: {kind: Role, name: ops-agent-readonly, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: ops-restart, namespace: capstone}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: restart-api, namespace: capstone}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [capstone-api]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: restart-api, namespace: capstone}
+subjects:
+  - {kind: ServiceAccount, name: ops-restart, namespace: capstone}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: restart-api}

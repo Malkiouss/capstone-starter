@@ -1,0 +1,3 @@
+NAME            SYNC STATUS   HEALTH STATUS
+capstone        Unknown       Healthy
+capstone-demo   Synced        Healthy

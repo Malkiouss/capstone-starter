@@ -1,0 +1,6 @@
+{"time": "2026-12-24T09:42:53.370275+00:00", "action": "état", "decision": "autorisé"}
+{"time": "2026-12-24T09:42:53.606473+00:00", "action": "état", "decision": "exécuté"}
+{"time": "2026-12-24T09:42:53.606910+00:00", "action": "logs", "decision": "autorisé"}
+{"time": "2026-12-24T09:42:53.710179+00:00", "action": "logs", "decision": "exécuté"}
+{"time": "2026-12-24T09:42:53.710367+00:00", "action": "restart capstone-api", "decision": "proposé"}
+{"time": "2026-12-24T09:42:53.710513+00:00", "action": "restart capstone-api", "decision": "refus humain ou terminal indisponible"}

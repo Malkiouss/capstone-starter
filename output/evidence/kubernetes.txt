@@ -1,0 +1,8 @@
+NAME                                READY   STATUS    RESTARTS      AGE
+pod/capstone-api-6c6ff555d6-4zbjr   1/1     Running   1 (38s ago)   3h36m
+pod/capstone-api-6c6ff555d6-65ps2   1/1     Running   1 (38s ago)   128m
+pod/capstone-api-6c6ff555d6-c8rzr   1/1     Running   1 (38s ago)   3h36m
+pod/ollama-74699f6474-dbkpn         1/1     Running   2 (38s ago)   14h
+
+NAME                                               REFERENCE                 TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/capstone-api   Deployment/capstone-api   cpu: <unknown>/65%   2         4         3          17h

@@ -1,0 +1,8 @@
+NAME           REFERENCE                 TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+capstone-api   Deployment/capstone-api   cpu: <unknown>/65%   2         4         3          17h
+NAME           REFERENCE                 TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+capstone-api   Deployment/capstone-api   cpu: <unknown>/65%   2         4         3          17h
+NAME           REFERENCE                 TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+capstone-api   Deployment/capstone-api   cpu: 117%/65%   2         4         3          17h
+NAME           REFERENCE                 TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+capstone-api   Deployment/capstone-api   cpu: 225%/65%   2         4         4          17h

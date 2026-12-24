@@ -1,5 +1,7 @@
 # capstone-starter — fil rouge DevOps et IA
 
+[Rapport final (PDF)](output/pdf/RAPPORT-FINAL.pdf) · [Preuves de validation](output/evidence/)
+
 API FastAPI qui sert de support aux 12 TP du cours « DevOps et IA » (Master IS2IA, ESISA) : Git, CI, Docker, Kubernetes, Terraform, cloud, observabilité, sécurité, MLOps et agent.
 
 ## Démarrage local
