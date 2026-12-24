@@ -2,5 +2,5 @@ apiVersion: v2
 name: capstone
 description: API du fil rouge avec configuration, sondes, limites et autoscaling
 type: application
-version: 0.2.0
-appVersion: "0.1"
+version: 0.3.0
+appVersion: "0.3"

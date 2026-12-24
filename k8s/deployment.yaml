@@ -15,10 +15,18 @@ spec:
       labels:
         app: capstone-api
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
       containers:
         - name: api
-          image: capstone-api:0.1
+          image: capstone-api:0.3
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
           envFrom:
             - configMapRef: {name: api-settings}
             - secretRef: {name: api-local}

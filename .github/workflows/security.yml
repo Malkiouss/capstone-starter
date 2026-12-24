@@ -1,0 +1,42 @@
+name: Security
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions épinglées par commit : un tag déplacé ne peut pas changer le code exécuté.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {fetch-depth: 0}
+      - name: Secrets dans tout l'historique (valeurs masquées)
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks@sha256:b5918eb91b8d2473cec722f066abb4352e4ffdc4ec9f4283ec143aba9ec9ebc4 git /repo --redact
+      - name: Construire l'image
+        run: docker build -t capstone-api:ci .
+      - name: SBOM (Syft, format CycloneDX), publié comme artefact
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          image: capstone-api:ci
+          format: cyclonedx-json
+          artifact-name: capstone-sbom.cdx.json
+      - name: Bloquer si une CVE HIGH ou CRITICAL a un correctif
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: capstone-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Bloquer aussi toute CVE CRITICAL sans correctif
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: capstone-api:ci
+          severity: CRITICAL
+          exit-code: '1'
+      - name: Configurations (Dockerfile, Kubernetes, Terraform)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          trivyignores: .trivyignore
+          exit-code: '1'

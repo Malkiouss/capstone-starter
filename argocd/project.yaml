@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: {name: capstone, namespace: argocd}
+spec:
+  sourceRepos: ['https://github.com/Malkiouss/capstone-starter.git']
+  destinations:
+    - {namespace: capstone, server: 'https://kubernetes.default.svc'}
+  namespaceResourceWhitelist:
+    - {group: apps, kind: Deployment}
+    - {group: '', kind: Service}
+    - {group: '', kind: ConfigMap}
+    - {group: '', kind: Secret}
+    - {group: autoscaling, kind: HorizontalPodAutoscaler}

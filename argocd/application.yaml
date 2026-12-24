@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: capstone, namespace: argocd}
+spec:
+  project: capstone
+  source:
+    repoURL: https://github.com/Malkiouss/capstone-starter.git
+    # À remplacer par main une fois la PR du TP10 fusionnée.
+    targetRevision: tp/10-devsecops-gitops
+    path: k8s
+  destination: {server: 'https://kubernetes.default.svc', namespace: capstone}
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: capstone-api
+      jsonPointers: [/spec/replicas]
+  syncPolicy:
+    automated: {selfHeal: true, prune: false}
+    syncOptions: [RespectIgnoreDifferences=true]
