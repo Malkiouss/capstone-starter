@@ -6,7 +6,7 @@ metadata:
   labels:
     app: capstone-api
 spec:
-  replicas: 2
+  # Pas de champ replicas : le HPA (k8s/hpa.yaml, 2 à 4 pods) en est le seul propriétaire.
   selector:
     matchLabels:
       app: capstone-api
@@ -15,10 +15,18 @@ spec:
       labels:
         app: capstone-api
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
       containers:
         - name: api
-          image: capstone-api:0.2
+          image: capstone-api:0.4
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
           envFrom:
             - configMapRef: {name: api-settings}
             - secretRef: {name: api-local}

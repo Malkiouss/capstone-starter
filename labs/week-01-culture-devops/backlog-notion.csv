@@ -1,0 +1,6 @@
+Nom,Statut,Semaine,Assigné,Priorité,Lien PR,Critère d'acceptation
+"En tant que développeur, je veux lancer l'API en local afin de tester mes changements",Backlog,S1,,Haute,,"/health répond HTTP 200 après les 4 commandes du README"
+"En tant que relecteur, je veux voir le résultat des tests sur la PR afin de refuser une régression",Backlog,S3,,Haute,,"un test cassé rend la PR rouge"
+"En tant qu'exploitant, je veux redéployer une image à tag fixe afin de revenir en arrière",Backlog,S5,,Haute,,"rollout undo ramène la version précédente"
+"En tant qu'exploitant, je veux être alerté d'un taux d'erreur élevé afin d'agir avant les utilisateurs",Backlog,S9,,Moyenne,,"HighErrorRate passe à firing au-dessus de 5 % pendant 5 min"
+"En tant que responsable sécurité, je veux un journal de chaque action de l'agent afin de pouvoir l'auditer",Backlog,S12,,Moyenne,,"une ligne écrite avant toute action"

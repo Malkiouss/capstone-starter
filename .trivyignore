@@ -1,0 +1,6 @@
+# Chaque exception a un motif, un responsable et une date de revue (2027-03-31, rôle Qualité et sécurité).
+
+# AWS-0132 (HIGH) : bucket sans clé KMS gérée par le client.
+#   Non applicable ici : le bucket n'existe que dans LocalStack, sans donnée réelle.
+#   Sur AWS, S3 chiffre déjà chaque objet par défaut (SSE-S3).
+AWS-0132

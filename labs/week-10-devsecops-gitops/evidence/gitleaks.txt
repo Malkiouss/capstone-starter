@@ -1,0 +1,4 @@
+$ gitleaks git . --redact
+INF 34 commits scanned.
+INF scanned ~288267 bytes (288.27 KB) in 179ms
+INF no leaks found

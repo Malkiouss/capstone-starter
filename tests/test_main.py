@@ -39,3 +39,11 @@ def test_ask_reports_actual_model_counts(monkeypatch):
 
 def test_ask_rejects_empty_prompt():
     assert client.post("/ask", params={"prompt": " "}).status_code == 422
+
+
+def test_metrics_path_label_is_bounded():
+    client.get("/chemin-inconnu-42")
+    client.get("/health")
+    metrics = client.get("/metrics/").text
+    assert "chemin-inconnu-42" not in metrics
+    assert 'path="/health"' in metrics

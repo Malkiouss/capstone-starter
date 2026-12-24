@@ -1,9 +1,12 @@
 apiVersion: v1
 kind: ConfigMap
 metadata: {name: api-settings, namespace: capstone}
-data: {APP_STAGE: local}
+data: {APP_STAGE: local, OLLAMA_NUM_THREAD: "2"}
 ---
+# Valeur factice de TP : elle montre l'injection, ce n'est pas un secret réel.
+# Un vrai secret viendrait d'un coffre (Vault, External Secrets), jamais de Git.
 apiVersion: v1
 kind: Secret
 metadata: {name: api-local, namespace: capstone}
 type: Opaque
+stringData: {DEMO_VALUE: factice-tp}

@@ -34,6 +34,9 @@ services:
   grafana:
     image: grafana/grafana:12.1.0
     ports: ["127.0.0.1:3000:3000"]
+    environment:
+      # admin/admin en TP seulement ; sinon définir GRAFANA_ADMIN_PASSWORD dans .env (ignoré par Git)
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro

@@ -1,0 +1,99 @@
+$ tofu init
+OpenTofu has been successfully initialized!
+$ tofu fmt -check -recursive && tofu validate
+Success! The configuration is valid.
+$ tofu plan -out=tfplan
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+OpenTofu will perform the following actions:
+
+  # module.lab.kubernetes_config_map.settings will be created
+  + resource "kubernetes_config_map" "settings" {
+      + data = {
+          + "LOG_LEVEL" = "info"
+        }
+      + id   = (known after apply)
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "tp07-settings"
+          + namespace        = "capstone-tp07"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.lab.kubernetes_namespace.lab will be created
+  + resource "kubernetes_namespace" "lab" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "capstone-tp07"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + namespace = "capstone-tp07"
+
+─────────────────────────────────────────────────────────────────────────────
+
+$ tofu apply tfplan
+module.lab.kubernetes_namespace.lab: Creating...
+module.lab.kubernetes_namespace.lab: Creation complete after 0s [id=capstone-tp07]
+module.lab.kubernetes_config_map.settings: Creating...
+module.lab.kubernetes_config_map.settings: Creation complete after 0s [id=capstone-tp07/tp07-settings]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+namespace = "capstone-tp07"
+$ kubectl get ns capstone-tp07
+NAME            STATUS   AGE
+capstone-tp07   Active   0s
+$ kubectl -n capstone-tp07 get configmap
+NAME               DATA   AGE
+kube-root-ca.crt   1      0s
+tp07-settings      1      0s
+# --- idempotence
+module.lab.kubernetes_namespace.lab: Refreshing state... [id=capstone-tp07]
+module.lab.kubernetes_config_map.settings: Refreshing state... [id=capstone-tp07/tp07-settings]
+
+No changes. Your infrastructure matches the configuration.
+# --- drift
+$ kubectl -n capstone-tp07 patch cm tp07-settings --type merge -p {"data":{"LOG_LEVEL":"debug"}}
+configmap/tp07-settings patched
+$ tofu plan -detailed-exitcode
+  # module.lab.kubernetes_config_map.settings will be updated in-place
+          ~ "LOG_LEVEL" = "debug" -> "info"
+        # (2 unchanged attributes hidden)
+        # (1 unchanged block hidden)
+Plan: 0 to add, 1 to change, 0 to destroy.
+code de sortie : 2 (2 = différence détectée)
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+$ kubectl -n capstone-tp07 get cm tp07-settings -o jsonpath=LOG_LEVEL={.data.LOG_LEVEL}{"\n"}
+LOG_LEVEL=info
+# --- garde-fou
+$ tofu plan -var namespace=capstone
+Error: Invalid value for variable
+Utiliser le namespace réservé au TP07.
+# --- destruction
+$ tofu plan -destroy -out=tfplan-destroy
+  # module.lab.kubernetes_config_map.settings will be destroyed
+  # module.lab.kubernetes_namespace.lab will be destroyed
+Plan: 0 to add, 0 to change, 2 to destroy.
+$ tofu apply tfplan-destroy
+Apply complete! Resources: 0 added, 0 changed, 2 destroyed.
+$ kubectl get ns capstone-tp07 capstone
+NAME       STATUS   AGE
+capstone   Active   13h
+Error from server (NotFound): namespaces "capstone-tp07" not found

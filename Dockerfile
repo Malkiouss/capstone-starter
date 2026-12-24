@@ -1,15 +1,16 @@
-FROM python:3.12-slim AS builder
+FROM python:3.12-alpine AS builder
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-FROM python:3.12-slim
+FROM python:3.12-alpine
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 COPY --from=builder /install /usr/local
 COPY app/ ./app/
-RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+# TP10 : correctifs Alpine récents, et pip retiré car inutile à l'exécution (il portait 6 CVE).
+RUN apk upgrade --no-cache && pip uninstall -y pip && adduser -D -u 1000 appuser
 USER appuser
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \

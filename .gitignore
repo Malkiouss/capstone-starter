@@ -12,3 +12,7 @@ tfplan*
 audit.log
 .pytest_cache/
 .ruff_cache/
+mlruns/
+mlartifacts/
+tracking.db*
+*.joblib

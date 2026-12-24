@@ -24,8 +24,9 @@ for regularization in (0.1, 1.0):
             best_model = clf
         scores.append(score)
         print(f"C={regularization} accuracy={score:.4f}")
-if max(scores) < 0.90:
-    raise SystemExit("Seuil accuracy 0.90 non atteint")
+threshold = float(os.getenv("MIN_ACCURACY", "0.90"))
+if max(scores) < threshold:
+    raise SystemExit(f"Seuil accuracy {threshold} non atteint : modèle refusé")
 
 if path := os.getenv("IRIS_MODEL_PATH"):
     joblib.dump(best_model, path)

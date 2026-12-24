@@ -6,7 +6,9 @@ metadata:
   labels:
     app: capstone-api
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicas }}
+  {{- end }}
   selector:
     matchLabels:
       app: capstone-api
@@ -15,10 +17,18 @@ spec:
       labels:
         app: capstone-api
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
       containers:
         - name: api
-          image: {{ .Values.image | quote }}
-          imagePullPolicy: IfNotPresent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
           envFrom:
             - configMapRef: {name: api-settings}
             - secretRef: {name: api-local}
@@ -39,9 +49,4 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 2
           resources:
-            requests:
-              cpu: "100m"
-              memory: "128Mi"
-            limits:
-              cpu: "250m"
-              memory: "256Mi"
+            {{- toYaml .Values.resources | nindent 12 }}
