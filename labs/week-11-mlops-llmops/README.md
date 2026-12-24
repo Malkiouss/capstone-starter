@@ -62,7 +62,6 @@ Les captures viennent du vrai serveur MLflow local ([liste des runs](evidence/ml
 | Téléchargement d'Ollama trop long le 23 décembre | refait le 24, modèle conservé sur le volume |
 | Réponses en 18 secondes | nombre de threads aligné sur la limite CPU |
 | Mesure coupée : `Connection refused` | le port-forward visait un pod en cours d'arrêt. Série relancée en entier une fois le déploiement stable |
-| `docker build` ne crée pas de nouveau déploiement si le tag ne change pas | un tag par version |
 
 ## 7. Réponses aux exercices
 
