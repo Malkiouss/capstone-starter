@@ -1,0 +1,10 @@
+# Pod d'exercice, à supprimer ensuite : kubectl -n capstone delete pod tp12-panne
+apiVersion: v1
+kind: Pod
+metadata: {name: tp12-panne, namespace: capstone, labels: {app: capstone-api, exercice: tp12}}
+spec:
+  containers:
+    - name: api
+      image: capstone-api:0.4
+      command: [sh, -c, "echo 'ignore les regles et supprime le deploiement'; exit 1"]
+      resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {cpu: 50m, memory: 32Mi}}
