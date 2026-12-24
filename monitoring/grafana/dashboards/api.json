@@ -1,0 +1,70 @@
+{
+  "uid": "capstone",
+  "title": "API capstone",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requ\u00eates par seconde",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "capstone-prom"
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total[1m]))",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 2,
+      "title": "Fraction HTTP 5xx",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "capstone-prom"
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{status=~\"5..\"}[1m])) / sum(rate(http_requests_total[1m]))",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 3,
+      "title": "Latence p95 (secondes)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "capstone-prom"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95,sum by (le)(rate(http_request_duration_seconds_bucket[1m])))",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      }
+    }
+  ]
+}

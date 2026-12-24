@@ -1,3 +1,4 @@
+import os
 import time
 
 from fastapi import FastAPI, HTTPException, Request
@@ -12,8 +13,10 @@ LAT = Histogram("http_request_duration_seconds", "Latence HTTP", ["path"])
 async def metrics_mw(request: Request, call_next):
     t0 = time.time()
     resp = await call_next(request)
-    REQS.labels(request.method, request.url.path, str(resp.status_code)).inc()
-    LAT.labels(request.url.path).observe(time.time() - t0)
+    # Modèle de route et non URL brute : la cardinalité des métriques reste bornée.
+    path = getattr(request.scope.get("route"), "path", "inconnu")
+    REQS.labels(request.method, path, str(resp.status_code)).inc()
+    LAT.labels(path).observe(time.time() - t0)
     return resp
 
 
@@ -24,7 +27,7 @@ def health():
 
 @app.get("/ready")
 def ready():
-    return {"ready": True}
+    return {"ready": True, "stage": os.getenv("APP_STAGE", "local")}
 
 
 @app.get("/predict")

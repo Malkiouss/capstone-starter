@@ -1,0 +1,24 @@
+cible capstone-api http://api:8000/metrics up
+09:26:00 trafic normal
+09:27:35 début incident : 1 erreur /error par seconde, trafic normal maintenu
+09:27:35 alerte=inactive fraction5xx=aucune donnée
+09:28:16 alerte=pending fraction5xx=0.1157573268177127
+09:34:15 alerte=firing fraction5xx=0.3141104294478528
+--- requêtes PromQL pendant l'incident (09:34:16)
+sum(rate(http_requests_total[1m])) => 2.822473108720775
+sum(rate(http_requests_total{status=~"5.."}[1m])) / sum(rate(http_requests_total[1m])) => 0.31496062992125984
+histogram_quantile(0.95,sum by (le)(rate(http_request_duration_seconds_bucket[1m]))) => 0.007607142857142857
+topk(1, sum by (path,status)(rate(http_requests_total{status=~"5.."}[1m]))) => 0.8889679082585118
+{'alertname': 'HighErrorRate', 'severity': 'critical'} firing {'description': 'Fraction actuelle : 31.41%', 'summary': 'Plus de 5 % de réponses 5xx depuis 5 minutes'} 2026-12-24T09:28:15.794683028Z
+09:34:16 fin des erreurs
+
+--- états de l'alerte relus dans Prometheus (requête ALERTS, pas de 15 s) : premier et dernier point
+firing 09:33:30 09:39:15
+pending 09:28:30 09:33:15
+
+--- nombre de lignes de log par route (docker compose logs api, relevé vers 09:38 UTC)
+ 730 "GET /health HTTP/1.1" 200
+ 704 "GET /predict HTTP/1.1" 200
+ 361 "GET /error HTTP/1.1" 500
+  53 "GET /metrics/ HTTP/1.1" 200
+  53 "GET /metrics HTTP/1.1" 307

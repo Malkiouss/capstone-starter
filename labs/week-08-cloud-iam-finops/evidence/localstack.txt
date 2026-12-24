@@ -1,0 +1,54 @@
+LocalStack community 4.12.0
+$ tofu init && tofu fmt -check && tofu validate
+OpenTofu has been successfully initialized!
+Success! The configuration is valid.
+$ tofu plan -out=tfplan
+  # aws_iam_policy.read_models will be created
+  # aws_s3_bucket.models will be created
+      + bucket                      = "capstone-models-tp08"
+  # aws_s3_bucket_public_access_block.models will be created
+      + bucket                  = (known after apply)
+Plan: 3 to add, 0 to change, 0 to destroy.
+  + bucket     = "capstone-models-tp08"
+$ tofu apply tfplan
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+bucket = "capstone-models-tp08"
+policy_arn = "arn:aws:iam::000000000000:policy/tp08-read-models"
+$ aws s3 ls
+2026-12-24 10:08:37 capstone-models-tp08
+2026-12-24 10:07:43 capstone-tfstate
+$ aws s3api get-bucket-tagging --bucket capstone-models-tp08 --query TagSet[].[Key,Value] --output text
+Environment	local
+Owner	tp08
+Project	capstone
+$ aws s3api get-public-access-block --bucket capstone-models-tp08 --query PublicAccessBlockConfiguration --output text
+True	True	True	True
+$ aws iam get-policy-version --policy-arn arn:aws:iam::000000000000:policy/tp08-read-models --version-id v1 --query PolicyVersion.Document
+{
+    "Statement": [
+        {
+            "Action": [
+                "s3:GetObject"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:s3:::capstone-models-tp08/models/*"
+        }
+    ],
+    "Version": "2012-10-17"
+}
+# --- tag manquant
+$ tofu plan -var 'tags={Project="capstone"}'
+Error: Invalid value for variable
+Tags obligatoires : Project, Environment et Owner.
+$ tofu destroy -auto-approve
+Destroy complete! Resources: 3 destroyed.
+$ aws s3 rb s3://capstone-tfstate --force
+delete: s3://capstone-tfstate/tp07/demo.tfstate
+remove_bucket: capstone-tfstate
+$ aws s3 ls
+(vide)
+$ docker rm -f tp08-emulateur
+tp08-emulateur
