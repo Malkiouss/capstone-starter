@@ -1,33 +1,89 @@
-# TP01 · Organiser le premier sprint
+# TP1 — Dépôt, Notion et environnement
 
-Le starter existait, avec FastAPI et deux tests. ROLES.md contenait uniquement le mot ROLES. Les quatre responsabilités et les critères de fin sont maintenant documentés. Dépôt : https://github.com/Malkiouss/capstone-starter.
+## 1. Objectif
 
-## Backlog proposé par IA à valider en équipe
+Créer le dépôt du fil rouge, organiser le travail dans un tableau Notion et disposer d'un environnement que chacun peut reproduire.
 
-| En tant que… | Je veux… | Vérification |
-|---|---|---|
-| Développeur | lancer l’API localement | /health retourne HTTP 200 |
-| Relecteur | repérer une régression | test rouge visible sur la PR |
-| Exploitant | redéployer la même image | tag explicite chargé dans kind |
-| Exploitant | connaître la disponibilité | cible Prometheus UP |
-| Responsable sécurité | tracer une intervention | autorisation enregistrée avant écriture |
+## 2. Ce qui existait déjà
 
-La vérification technique associe chaque carte à une observation. La validation des priorités appartient à l’équipe. Faire passer les cartes dans Backlog, Prêt, En cours, En revue et Terminé. Mesurer le lead time entre création et fin de la première carte. Conserver les deux horodatages.
-Vérification locale : `ruff check .` → All checks passed! ; `pytest -q` → 2 passed, 1 warning in 0.70s. La fiche demande aussi une capture Notion et des titulaires réels.
+- Le dépôt [Malkiouss/capstone-starter](https://github.com/Malkiouss/capstone-starter) avec l'API FastAPI et deux tests.
+- Un `ROLES.md` qui contenait seulement le mot « ROLES » sur `main`, puis une première version ajoutée le 23 décembre.
+- Pas de tableau Notion accessible.
 
-## Sprint et mesures DORA
+## 3. Ce qui a été fait
 
-Le développeur propose une modification FastAPI. Un équipier la relit après lint et tests. Docker construit l’image, kind l’exécute, puis les métriques et les incidents alimentent le backlog. Plan du premier sprint : démarrer l’API, protéger main, automatiser les tests et livrer l’image. Le Kanban rend visibles les files d’attente et les blocages entre ces étapes.
+| Étape de la fiche | Résultat |
+|---|---|
+| 1. Dépôt | conservé ; le nom demandé (`capstone-devops-NOMEQUIPE`) n'est pas respecté |
+| 2. Starter | installé dans un venv Python 3.12, API testée |
+| 3. Environnement | versions relevées ci-dessous (voie « local », sans Codespace) |
+| 4. Notion | cinq cartes prêtes à importer : [backlog-notion.csv](backlog-notion.csv) |
+| 5. Rôles | [ROLES.md](../../ROLES.md) : 4 rôles et une definition of done vérifiable |
 
-Mesurer la fréquence de déploiement par nombre de livraisons sur une période, le délai de livraison entre commit et mise en service, le taux d’échec par fraction de déploiements causant un incident et le délai de rétablissement entre incident et reprise. Le lead time de la carte Notion commence à sa création ; il couvre aussi l’attente avant développement.
+**Choix à savoir défendre.** Le dépôt n'est pas renommé : cela changerait l'adresse de l'image GHCR et les liens des PR déjà rendues. C'est au propriétaire d'en décider.
 
-## Livrables du barème sur 20
+## 4. Commandes pour reproduire
 
-La fiche énumère quatre critères sans attribuer de points par critère. Les cases ouvertes indiquent la preuve restante.
+```sh
+git clone https://github.com/Malkiouss/capstone-starter.git && cd capstone-starter
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+python --version && git --version
+ruff check . && pytest -q
+uvicorn app.main:app --port 18001 &
+curl -s localhost:18001/health
+```
 
-- [x] Lien du depot. Lien du dépôt vérifié.
-- [ ] Capture du tableau Notion. Créer les cartes et joindre la capture.
-- [ ] Fichier ROLES.md avec la definition of done. Renseigner les titulaires dans ROLES.md.
-- [ ] Qualite : etapes reproductibles (README), commits propres, aucun secret. Lint et tests exécutés, revue à obtenir.
+## 5. Sorties réelles (24 décembre 2026)
 
-Les actions de l’équipe sont regroupées dans [TODO-HUMAIN](../../docs/TODO-HUMAIN.md).
+```text
+Python 3.12.16
+git version 2.50.1 (Apple Git-155)
+All checks passed!
+2 passed, 1 warning in 0.24s
+{"status":"ok","service":"capstone-api","version":"1.0.0"} HTTP 200
+```
+
+## 6. Problèmes et solutions
+
+| Problème | Solution |
+|---|---|
+| `python3` lance la version 3.15 sur cette machine | appeler `python3.12` pour créer le venv |
+| Un avertissement pytest vient du client de test Starlette | sans effet sur les tests, laissé visible |
+| Pas d'accès à Notion | fichier CSV importable au lieu d'une capture inventée |
+
+## 7. Réponses aux exercices
+
+**1. Cloner et lancer l'API.** Fait, voir les sorties.
+
+**2. Cinq user stories.** Elles sont dans le CSV, au format « En tant que… je veux… afin de… », avec un critère d'acceptation mesurable. Il reste à les importer.
+
+**3. Definition of done.** Cinq conditions dans `ROLES.md`. Chacune se vérifie par oui ou non.
+
+**4. Lead time de la première carte.** Non mesuré : il faut une vraie carte. Formule : date de passage à « Terminé » moins date de création. Attention, le lead time **DORA** est différent : il va du commit à la mise en production.
+
+**5. Exercice IA.** L'IA (Claude) a proposé les cinq cartes. Vérification faite : chaque critère a été relié à une observation possible dans le projet (HTTP 200, PR rouge, rollback, alerte, ligne de journal). Première version corrigée : « connaître la disponibilité » était trop vague et devient « être alerté d'un taux d'erreur élevé », avec un seuil. La relecture par l'équipe, exigée par la fiche, reste à faire.
+
+### Notions à connaître
+
+- **Boucle DevOps** : planifier, coder, construire, tester, livrer, déployer, exploiter, observer, puis recommencer avec ce qu'on a appris.
+- **Métriques DORA** : fréquence de déploiement et lead time (vitesse) ; taux d'échec des changements et temps de rétablissement (stabilité).
+- **Scrum et Kanban** : Scrum découpe en sprints ; Kanban limite le travail en cours et rend les blocages visibles.
+- **Architecture cible** : code → PR et CI → image GHCR → Kubernetes via Argo CD → Prometheus et Grafana → retour dans le backlog.
+
+## 8. Livrables et barème (/20)
+
+La fiche ne donne pas de points par critère ; aucune note n'est donc estimée.
+
+- [x] Lien du dépôt
+- [ ] Capture du tableau Notion — **humain**
+- [ ] `ROLES.md` avec la definition of done — rédigé, **noms à compléter**
+- [x] Qualité : étapes reproductibles, commits propres, aucun secret
+
+## 9. Ce qu'il te reste à faire
+
+1. Importer le CSV dans Notion, créer les 5 colonnes, faire la capture.
+2. Écrire les noms dans `ROLES.md`.
+3. Dater la première carte et calculer son lead time.
+
+Détails : [TODO-HUMAIN](../../docs/TODO-HUMAIN.md).
