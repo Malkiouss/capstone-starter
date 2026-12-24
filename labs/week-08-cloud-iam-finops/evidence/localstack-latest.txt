@@ -1,0 +1,5 @@
+LocalStack version: 2026.12.2
+LocalStack build date: 2026-12-23
+LocalStack build git hash: 12b43f26
+Localstack returning with exit code 55. Reason: 
+===============================================
