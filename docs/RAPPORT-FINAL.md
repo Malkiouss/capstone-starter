@@ -1,13 +1,13 @@
 # Rapport final — DevOps et IA, Master IS2IA, ESISA
 
-Fait le 24 décembre 2026. Le travail technique des 12 TP est terminé **en local**. Il reste à le publier, à le faire relire et à fournir des preuves humaines : voir [TODO-HUMAIN](TODO-HUMAIN.md).
+Fait le 24 décembre 2026. Le travail technique des 12 TP est terminé **en local**. Les 12 branches sont publiées. Il reste à faire relire le travail et à fournir des preuves humaines : voir [TODO-HUMAIN](TODO-HUMAIN.md).
 
 ## 1. À retenir
 
 - 12 branches `tp/01` à `tp/12`, chacune construite sur la précédente. `main` n'a pas été modifiée.
-- **Aucune des 12 PR n'est ouverte** : le compte configuré n'a pas le droit d'écrire sur le dépôt (erreur 403).
-- `security.yml` et `model.yml` sont testés commande par commande en local, mais n'ont **jamais tourné sur GitHub**.
-- Tout est local (kind, LocalStack). Rien n'a été créé dans un cloud payant.
+- Les 12 demandes de fusion sont ouvertes sur Malkiouss/capstone-starter (PR #12 à #23). Chaque branche se base sur la précédente, à partir de main.
+- GitHub Actions a enregistré les contrôles CI, Security et Model quality. Les résultats des contrôles sont consultables dans chaque PR.
+- Le déploiement reste local (kind, LocalStack). Rien n'a été créé dans un cloud payant.
 
 ## 2. Résultat par TP
 
@@ -32,7 +32,7 @@ Fait le 24 décembre 2026. Le travail technique des 12 TP est terminé **en loca
 |---|---|---|
 | 07, 08 | OpenTofu au lieu de Terraform | Terraform absent ; la fiche du TP7 l'accepte |
 | 08 | LocalStack 4.12.0 | la version actuelle exige un jeton. Le respect des droits IAM n'y a pas été testé |
-| 10 | Argo CD démontré sur `main` publique | la branche `tp/10` n'est pas publiée |
+| 10 | Argo CD démontré sur `main` publique | la branche du TP10 était encore locale lors de la démonstration |
 | 11 | aucun Plan B nécessaire | Ollama fonctionne ; les mesures Iris du 23 décembre sont conservées |
 | 12 | **Plan B** : agent à règles fixes, sans LLM | prévu par la fiche |
 
@@ -63,7 +63,15 @@ Fait le 24 décembre 2026. Le travail technique des 12 TP est terminé **en loca
 4. **Pourquoi le LLM était-il lent ?** Il utilisait plus de threads que les 2 CPU autorisés.
 5. **Que se passe-t-il si un log contient un ordre ?** Rien : l'agent l'affiche sans l'interpréter, et Kubernetes refuserait la suppression.
 
-## 7. État laissé sur la machine
+## 7. Vérifications complémentaires du 24 décembre
+
+- Les 20 tests et Ruff passent. Gitleaks ne détecte aucun secret dans les changements.
+- Docker Compose a confirmé la santé de PostgreSQL et de l’API. La pile de test a été arrêtée.
+- Sur kind, le HPA est passé de 3 à 4 réplicas. Le pod de charge a été supprimé.
+- Lors de l’essai initial, Argo CD a synchronisé capstone-demo. La branche du TP10 manquait alors pour capstone. Elle est désormais publiée.
+- GitHub confirme l’échec du run 44573636273 puis la réussite du run 44573831059.
+
+## 8. État de la machine lors du bilan initial
 
 - Docker Desktop est démarré. Dans kind tournent l'application, Ollama et Argo CD.
 - Les piles et namespaces créés pour les essais sont supprimés. Les conteneurs et images d'avant ce travail sont conservés, mais `capstone-api:0.1` et `capstone-api:0.3` ont été reconstruites sous le même nom.

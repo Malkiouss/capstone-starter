@@ -2,26 +2,16 @@
 
 Ces actions demandent un compte, une décision ou une présence humaine. Rien n'a été simulé.
 
-## 1. Publier les branches (bloquant)
+## 1. Publication et revue
 
-Le compte GitHub configuré sur ce Mac n'a pas le droit d'écrire dans `Malkiouss/capstone-starter` (erreur 403), et `gh` n'est pas connecté. **Aucune des 12 branches n'est publiée et aucune des 12 PR n'est ouverte.**
+Les 12 branches ont été publiées sans les fiches de cours. [Les PR #12 à #23](https://github.com/Malkiouss/capstone-starter/pulls) sont ouvertes. La première cible main et chaque PR suivante cible la branche précédente.
 
-1. Le propriétaire du dépôt ajoute ton compte : Settings → Collaborators → droit Write.
-2. Dans ton terminal, à la racine du projet :
-
-```sh
-gh auth login
-bash docs/publier-prs.sh
-```
-
-Le script publie chaque branche et ouvre une PR par TP, basée sur la précédente. Il ne fusionne rien. Il n'a pas pu être testé contre GitHub.
-
-3. Vérifier que les contrôles sont verts. `security.yml` et `model.yml` n'ont encore jamais tourné sur GitHub.
-4. Faire relire chaque PR par un membre de l'équipe, puis fusionner **dans l'ordre, de TP01 à TP12**, avec « Create a merge commit ».
+1. Vérifier les résultats des contrôles CI, Security et Model quality dans GitHub Actions.
+2. Faire relire chaque PR par un membre de l’équipe. Avant chaque fusion, vérifier que la branche cible est bien main après intégration de la précédente. Conserver les commits avec « Create a merge commit ».
 
 ## 2. Décisions à prendre
 
-- **PDF du cours** : les 12 fiches sont dans un dépôt public (`docs/tps/`). Vérifier avec l'enseignant que c'est permis.
+- **PDF du cours** : les fiches restent hors du dépôt public. Obtenir l’accord de l’enseignant avant toute diffusion.
 - **PR 11** : son contenu est repris dans `tp/05`. La fermer si l'équipe est d'accord.
 - **Argo CD** : après la fusion du TP10, mettre `targetRevision: main` dans `argocd/application.yaml`.
 
