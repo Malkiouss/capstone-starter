@@ -1,0 +1,20 @@
+PROMPT
+Voici le compte des lignes de log d'une API pendant un incident :
+730 GET /health 200
+704 GET /predict 200
+361 GET /error 500
+53 GET /metrics/ 200
+53 GET /metrics 307
+Résume en 3 phrases : le symptôme, la route en cause, la cause probable.
+
+RÉPONSE BRUTE (llama3.2:1b, température 0)
+Voici une réduction des informations fournies :
+
+Le symptôme est un problème de service API qui affecte plusieurs routes, notamment :
+- La route `/health` qui affiche les informations générales du système.
+- La route `/predict` qui permet aux utilisateurs d'exécuter des prédictions.
+- La route `/error` qui affiche les erreurs courantes.
+- La route `/metrics/` qui fournit des données de performance.
+- La route `/metrics` qui affiche les mêmes données que la précédente mais avec un code 307, ce qui suggère une erreur de format.
+
+La cause probable est probablement liée à un problème de stockage ou de transmission des données, car plusieurs requêtes sont envoyées pour récupérer des
