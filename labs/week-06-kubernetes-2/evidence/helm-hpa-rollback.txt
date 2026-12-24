@@ -1,0 +1,107 @@
+$ helm lint capstone-chart
+1 chart(s) linted, 0 chart(s) failed
+$ helm install api capstone-chart --set image.tag=0.2 --dry-run=server
+STATUS: pending-install
+kind: Secret
+kind: ConfigMap
+kind: Service
+kind: Deployment
+          image: "capstone-api:0.2"
+kind: HorizontalPodAutoscaler
+$ helm install api capstone-chart --set image.tag=0.2
+STATUS: deployed
+deployment "capstone-api" successfully rolled out
+# --- configuration
+$ kubectl set env deploy/capstone-api --list
+# Deployment capstone-api, container api
+$ curl -s /ready
+{"ready":true,"stage":"local"}
+$ kubectl exec deploy/capstone-api -- printenv DEMO_VALUE
+factice-tp
+# --- sondes
+    Liveness:   http-get http://:8000/health delay=10s timeout=2s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health delay=5s timeout=2s period=5s #success=1 #failure=3
+$ kubectl describe pod -l app=capstone-api
+# --- HPA au repos
+$ kubectl get hpa
+NAME           REFERENCE                 TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+capstone-api   Deployment/capstone-api   cpu: 5%/65%   2         4         2          50s
+$ kubectl top pods
+NAME                            CPU(cores)   MEMORY(bytes)   
+capstone-api-7bcd5f4b88-6bb2w   5m           38Mi            
+capstone-api-7bcd5f4b88-qcmm2   5m           38Mi            
+# --- charge : 4 clients busybox dans le cluster
+deployment.apps/load created
+09:08:38 capstone-api   Deployment/capstone-api   cpu: 5%/65%   2     4     2     60s
+09:08:48 capstone-api   Deployment/capstone-api   cpu: 5%/65%   2     4     2     71s
+09:08:59 capstone-api   Deployment/capstone-api   cpu: 89%/65%   2     4     2     81s
+09:09:09 capstone-api   Deployment/capstone-api   cpu: 237%/65%   2     4     3     91s
+09:09:19 capstone-api   Deployment/capstone-api   cpu: 237%/65%   2     4     3     101s
+09:09:29 capstone-api   Deployment/capstone-api   cpu: 232%/65%   2     4     4     111s
+09:09:39 capstone-api   Deployment/capstone-api   cpu: 230%/65%   2     4     4     2m1s
+09:09:49 capstone-api   Deployment/capstone-api   cpu: 230%/65%   2     4     4     2m11s
+09:09:59 capstone-api   Deployment/capstone-api   cpu: 47%/65%   2     4     4     2m21s
+$ kubectl top pods
+NAME                            CPU(cores)   MEMORY(bytes)   
+capstone-api-7bcd5f4b88-6bb2w   83m          39Mi            
+capstone-api-7bcd5f4b88-869c6   87m          39Mi            
+capstone-api-7bcd5f4b88-bxhq5   98m          39Mi            
+capstone-api-7bcd5f4b88-qcmm2   49m          39Mi            
+load-6cd8d789b4-5spkc           36m          2Mi             
+load-6cd8d789b4-d7p58           10m          2Mi             
+load-6cd8d789b4-r29r5           163m         4Mi             
+load-6cd8d789b4-s2qdp           127m         3Mi             
+deployment.apps "load" deleted from capstone-tp06 namespace
+  Normal   SuccessfulRescale             2m22s  horizontal-pod-autoscaler  New size: 2; reason: Current number of replicas below Spec.MinReplicas
+  Normal   SuccessfulRescale             67s    horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             52s    horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+# --- readiness cassée
+$ kubectl patch deploy capstone-api --type json -p [{"op":"replace","path":"/spec/template/spec/containers/0/readinessProbe/httpGet/path","value":"/absent"}]
+deployment.apps/capstone-api patched
+$ kubectl rollout status deploy/capstone-api --timeout=20s
+Waiting for deployment "capstone-api" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "capstone-api" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "capstone-api" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "capstone-api" rollout to finish: 2 out of 4 new replicas have been updated...
+error: timed out waiting for the condition
+$ kubectl get pods
+NAME                            READY   STATUS        RESTARTS   AGE
+capstone-api-67d5d677cc-j2gsj   0/1     Running       0          20s
+capstone-api-67d5d677cc-qfkpp   0/1     Running       0          20s
+capstone-api-7bcd5f4b88-6bb2w   1/1     Running       0          2m42s
+capstone-api-7bcd5f4b88-bxhq5   1/1     Running       0          72s
+capstone-api-7bcd5f4b88-qcmm2   1/1     Running       0          2m42s
+load-6cd8d789b4-5spkc           1/1     Terminating   0          112s
+load-6cd8d789b4-d7p58           1/1     Terminating   0          112s
+load-6cd8d789b4-r29r5           1/1     Terminating   0          112s
+load-6cd8d789b4-s2qdp           1/1     Terminating   0          112s
+   1 Readiness probe failed: Get "http://10.244.0.38:8000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+   2 Readiness probe failed: HTTP probe failed with statuscode: 404
+$ kubectl get endpointslices -l kubernetes.io/service-name=capstone-api -o jsonpath={range .items[*].endpoints[*]}{.targetRef.name} ready={.conditions.ready}{"\n"}{end}
+capstone-api-7bcd5f4b88-6bb2w ready=true
+capstone-api-7bcd5f4b88-qcmm2 ready=true
+capstone-api-7bcd5f4b88-bxhq5 ready=true
+capstone-api-67d5d677cc-j2gsj ready=false
+capstone-api-67d5d677cc-qfkpp ready=false
+# --- rollback
+$ kubectl rollout undo deploy/capstone-api
+deployment.apps/capstone-api rolled back
+deployment "capstone-api" successfully rolled out
+$ kubectl rollout history deploy/capstone-api
+deployment.apps/capstone-api 
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+
+$ kubectl get pods
+NAME                            READY   STATUS        RESTARTS   AGE
+capstone-api-7bcd5f4b88-2ckd2   1/1     Running       0          6s
+capstone-api-7bcd5f4b88-6bb2w   1/1     Running       0          2m48s
+capstone-api-7bcd5f4b88-bxhq5   1/1     Running       0          78s
+capstone-api-7bcd5f4b88-qcmm2   1/1     Running       0          2m48s
+load-6cd8d789b4-5spkc           1/1     Terminating   0          118s
+load-6cd8d789b4-d7p58           1/1     Terminating   0          118s
+load-6cd8d789b4-r29r5           1/1     Terminating   0          118s
+load-6cd8d789b4-s2qdp           1/1     Terminating   0          118s
+release "api" uninstalled
+namespace "capstone-tp06" deleted

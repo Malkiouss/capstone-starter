@@ -1,0 +1,42 @@
+$ git rebase conflit-a
+CONFLICT (content): Merge conflict in app/main.py
+error: could not apply a992021... fix(api): bump version to 1.0.1
+$ git diff
+  def health():
+++<<<<<<< HEAD
+ +    return {"status": "ok", "service": "capstone-api", "version": "1.1.0"}
+++=======
++     return {"status": "ok", "service": "capstone-api", "version": "1.0.1"}
+++>>>>>>> a992021 (fix(api): bump version to 1.0.1)
+  
+  
+  @app.get("/ready")
+$ git rebase --continue
+Successfully rebased and updated refs/heads/conflit-b.
+    return {"status": "ok", "service": "capstone-api", "version": "1.1.1"}
+2 passed, 1 warning in 0.23s
+
+$ export PYTHONDONTWRITEBYTECODE=1
+$ git log --oneline -7
+659ee54 chore: note 5
+dd857aa chore: note 4
+90aca64 feat(api): change health payload
+07fb46b chore: note 3
+e61f481 chore: note 2
+a9c8d38 chore: note 1
+95a8658 Merge pull request #10 from Malkiouss/docs/fix-tp1-tp4-gaps
+$ git bisect run pytest -q
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[dd857aa0afd8803d9d34bf0c9dd656a3a289bed9] chore: note 4
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[90aca6468f793840703d29ace9c8595a624152da] feat(api): change health payload
+90aca6468f793840703d29ace9c8595a624152da is the first bad commit
+    feat(api): change health payload
+bisect found first bad commit
+$ git revert --no-edit 90aca64
+[recherche b535742] Revert "feat(api): change health payload"
+$ pytest -q
+2 passed, 1 warning in 0.15s
+$ git log --oneline -2
+b535742 Revert "feat(api): change health payload"
+659ee54 chore: note 5
