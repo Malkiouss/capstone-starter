@@ -41,3 +41,27 @@ def error():
 
 
 app.mount("/metrics", make_asgi_app())
+
+
+@app.post("/ask")
+def ask(prompt: str):
+    import requests
+
+    if not prompt.strip() or len(prompt) > 2000:
+        raise HTTPException(422, "Prompt vide ou trop long")
+    start = time.perf_counter()
+    try:
+        response = requests.post(
+            "http://ollama:11434/api/generate",
+            json={"model": "llama3.2:1b", "prompt": prompt, "stream": False,
+                  "options": {"num_predict": 32, "num_ctx": 1024,
+                              # Égal à la limite CPU du pod Ollama ; 0 = choix automatique d'Ollama.
+                              "num_thread": int(os.getenv("OLLAMA_NUM_THREAD", "2"))}},
+            timeout=(3, 120),
+        )
+        response.raise_for_status()
+        result = response.json()
+        return {"answer": result["response"], "tokens": result["eval_count"],
+                "latency_s": time.perf_counter() - start}
+    except (requests.RequestException, ValueError, KeyError) as exc:
+        raise HTTPException(503, "Modèle local indisponible") from exc

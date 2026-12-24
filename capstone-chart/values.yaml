@@ -1,6 +1,6 @@
 image:
   repository: capstone-api
-  tag: "0.3"
+  tag: "0.4"
   pullPolicy: IfNotPresent
 
 # Utilisé seulement si autoscaling.enabled vaut false.
