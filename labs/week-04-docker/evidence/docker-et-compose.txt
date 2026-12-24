@@ -1,0 +1,53 @@
+$ docker build -t capstone-api:0.1 .
+#5 transferring context: 1.28kB done
+#5 DONE 0.0s
+#12 naming to docker.io/library/capstone-api:0.1 done
+#12 DONE 0.0s
+$ docker run --rm capstone-api:0.1 id
+uid=1000(appuser) gid=1000(appuser) groups=1000(appuser)
+$ docker image inspect --format '{{.RepoTags}} {{.Size}}'
+capstone-api:0.1 57277726
+capstone-api:tp04-baseline 74553911
+$ docker images capstone-api
+IMAGE                              ID             DISK USAGE   CONTENT SIZE   EXTRA
+capstone-api:0.1                   bbba09f50d84        266MB         57.3MB        
+capstone-api:0.2                   5694d188d284        266MB         57.3MB        
+capstone-api:0.3                   fbb308224d90        146MB         34.9MB        
+capstone-api:tp04-baseline         77e314b064ff        309MB         74.6MB        
+capstone-api:tp04-baseline-dec23   d1f0169846b5        309MB         74.6MB        
+capstone-api:tp10-alpine-test      cfab8afae6a9        137MB         32.4MB        
+$ docker history capstone-api:0.1 | head -9
+CREATED BY                                      SIZE
+CMD ["uvicorn" "app.main:app" "--host" "0.0.…   0B
+HEALTHCHECK {Test:[CMD-SHELL python -c "impo…   0B
+EXPOSE [8000/tcp]                               0B
+USER appuser                                    0B
+RUN /bin/sh -c useradd -m -u 1000 appuser &&…   81.9kB
+COPY app/ ./app/ # buildkit                     16.4kB
+COPY /install /usr/local # buildkit             49.2MB
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECO…   0B
+$ docker compose up -d --build
+ Container capstone-tp04-db-1 Started 
+ Container capstone-tp04-db-1 Healthy 
+ Container capstone-tp04-api-1 Started 
+ Container capstone-tp04-db-1 Healthy 
+ Container capstone-tp04-api-1 Healthy 
+$ docker compose ps
+NAME                  IMAGE                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+capstone-tp04-api-1   capstone-tp04-api    "uvicorn app.main:ap…"   api       12 seconds ago   Up 5 seconds (healthy)    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+capstone-tp04-db-1    postgres:16-alpine   "docker-entrypoint.s…"   db        12 seconds ago   Up 11 seconds (healthy)   5432/tcp
+$ curl -s localhost:8000/health
+{"status":"ok","service":"capstone-api","version":"1.0.0"}
+$ docker compose logs --tail=5 api
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1  | INFO:     127.0.0.1:47430 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     192.168.65.1:46984 - "GET /health HTTP/1.1" 200 OK
+$ docker compose exec db psql
+ PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+$ docker compose down -v
+ Container capstone-tp04-api-1 Removed 
+ Container capstone-tp04-db-1 Removed 
+ Volume capstone-tp04_db_data Removed 
+ Network capstone-tp04_default Removed 

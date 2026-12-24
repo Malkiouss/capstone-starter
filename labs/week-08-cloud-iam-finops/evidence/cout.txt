@@ -1,0 +1,16 @@
+Catalogues : ECS 2026-12-10 | EKS 2026-12-15 | ELB 2026-12-10 | S3 2026-12-14
+
+A. ECS Fargate
+  2 tâches 0,25 vCPU / 0,5 Go                   14.42 USD/mois
+  Load balancer (ALB)                           16.43 USD/mois
+  Trafic ALB, 1 LCU en continu (majorant)        5.84 USD/mois
+  S3 : 10 Go et 10 000 lectures                  0.23 USD/mois
+  TOTAL                                         36.92 USD/mois
+
+B. EKS Fargate
+  Plan de contrôle EKS                          73.00 USD/mois
+  2 pods 0,25 vCPU / 1 Go                       17.02 USD/mois
+  Load balancer (ALB)                           16.43 USD/mois
+  Trafic ALB, 1 LCU en continu (majorant)        5.84 USD/mois
+  S3 : 10 Go et 10 000 lectures                  0.23 USD/mois
+  TOTAL                                        112.52 USD/mois

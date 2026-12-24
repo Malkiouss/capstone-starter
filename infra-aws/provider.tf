@@ -20,6 +20,6 @@ provider "aws" {
     sts = "http://127.0.0.1:4566"
   }
   default_tags {
-    tags = { Project = "capstone", Environment = "local", Owner = "tp08" }
+    tags = var.tags
   }
 }
