@@ -1,4 +1,4 @@
-tp/07-terraform
+
 # TP5 — Premier déploiement sur kind
 
 ## 1. Objectif
