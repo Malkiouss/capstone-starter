@@ -4,3 +4,11 @@ __pycache__/
 *.tfstate*
 .terraform/
 terraform.tfvars
+
+.env.*
+*.tfvars
+*.tfvars.json
+tfplan*
+audit.log
+.pytest_cache/
+.ruff_cache/
