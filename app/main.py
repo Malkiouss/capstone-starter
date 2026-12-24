@@ -1,3 +1,4 @@
+import os
 import time
 
 from fastapi import FastAPI, HTTPException, Request
@@ -24,7 +25,7 @@ def health():
 
 @app.get("/ready")
 def ready():
-    return {"ready": True}
+    return {"ready": True, "stage": os.getenv("APP_STAGE", "local")}
 
 
 @app.get("/predict")
