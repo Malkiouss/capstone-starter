@@ -69,6 +69,7 @@ Journal du scénario : [audit-scenario.jsonl](evidence/audit-scenario.jsonl). Te
 |---|---|
 | `kubectl logs` peut échouer si un conteneur n'a jamais démarré | l'agent continue son diagnostic, avec un test dédié |
 | Une image introuvable ne se répare pas par un redémarrage | l'agent le dit et ne propose rien |
+| Trivy refusait le pod d'exercice `panne.yaml` (HIGH KSV-0014 et KSV-0118) | pod durci, sans ajouter d'exception |
 | Jetons expirés après une heure | `prepare_credentials.py` les renouvelle |
 
 ## 7. Réponses aux exercices

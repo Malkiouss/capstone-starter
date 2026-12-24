@@ -1,30 +1,70 @@
-# Fil rouge DevOps et IA · Master IS2IA, ESISA
+# Rapport final — DevOps et IA, Master IS2IA, ESISA
 
-Le starter existait sur main au commit 95a8658. Les travaux historiques des TP02 à TP04 et la branche distante du TP05 ont été conservés. Le dossier infra-aws, le chart, les workflows sécurité et qualité du modèle, le dashboard et les manifestes GitOps manquaient. Ils sont maintenant dans le projet. Les douze branches locales partent chacune de la précédente. Le test de publication a reçu HTTP 403 ; aucune des douze nouvelles PR n’est ouverte.
+Fait le 24 décembre 2026. Le travail technique des 12 TP est terminé **en local**. Il reste à le publier, à le faire relire et à fournir des preuves humaines : voir [TODO-HUMAIN](TODO-HUMAIN.md).
 
-## Résultats par semaine
+## 1. À retenir
 
-| TP et compte rendu | Résultat vérifié | Reste pour le rendu |
+- 12 branches `tp/01` à `tp/12`, chacune construite sur la précédente. `main` n'a pas été modifiée.
+- **Aucune des 12 PR n'est ouverte** : le compte configuré n'a pas le droit d'écrire sur le dépôt (erreur 403).
+- `security.yml` et `model.yml` sont testés commande par commande en local, mais n'ont **jamais tourné sur GitHub**.
+- Tout est local (kind, LocalStack). Rien n'a été créé dans un cloud payant.
+
+## 2. Résultat par TP
+
+| TP | Résultat vérifié | Reste humain |
 |---|---|---|
-| [01 · Culture DevOps](../labs/week-01-culture-devops/README.md) | Starter FastAPI fonctionnel, backlog de cinq stories, critères de fin et rôles définis. | Titulaires, cartes, lead time réel et capture Notion. |
-| [02 · Git et GitHub](../labs/week-02-git-github/README.md) | PR historiques retrouvées, CODEOWNERS corrigé, régression identifiée par bisect puis annulée par revert. | Protection effective et revue par un équipier. La PR 4 n’a aucune review dans l’API publique. |
-| [03 · CI](../labs/week-03-ci-github-actions/README.md) | Matrice 3.11/3.12, noms des deux checks confirmés, run rouge historique vérifié. | Captures et sélection des deux checks dans les paramètres. |
-| [04 · Docker](../labs/week-04-docker/README.md) | Build local, UID 1000, API et base healthy, mesure comparative sur même base. | Capture Compose et vérification du paquet à remettre. |
-| [05 · Kubernetes](../labs/week-05-kubernetes-1/README.md) | Deux pods Ready, /health via Service, remplacement de pod et retour à une révision saine. | Capture des pods et conserver la distinction entre observation historique et essai actuel. |
-| [06 · HPA et Helm](../labs/week-06-kubernetes-2/README.md) | Installation Helm, sonde 404 puis rollback, passage de deux à quatre réplicas sous charge. | Capture du HPA. |
-| [07 · Terraform](../labs/week-07-terraform/README.md) | OpenTofu crée deux ressources, identifie une dérive puis détruit les deux dans capstone-tp07. | Expliquer la limite de propriété du namespace à l’oral. |
-| [08 · Cloud local](../labs/week-08-cloud-iam-finops/README.md) | Ancienne image Community LocalStack 4.12.0, bucket et politique appliqués puis détruits ; coût chiffré depuis le catalogue AWS. | Export du calculateur officiel. |
-| [09 · Observabilité](../labs/week-09-observability/README.md) | Cible up, trois panneaux, HighErrorRate firing à environ 49,46 % de 5xx, postmortem. | Capture du dashboard sur la période de l’incident. |
-| [10 · DevSecOps et GitOps](../labs/week-10-devsecops-gitops/README.md) | Gitleaks, SBOM local, 53 occurrences HIGH et zéro CRITICAL ; contrôleur et Application installés sur kind. | Branche distante, preuve Synced, essai self-heal, PR/revert et artefact Actions. Aucun faux positif justifié ni correctif paquet disponible dans le scan. |
-| [11 · MLOps et LLMOps](../labs/week-11-mlops-llmops/README.md) | DVC, deux réglages tracés dans MLflow ; Plan B Iris servi et mesuré sur deux séries de vingt réponses. | Capture MLflow. Le téléchargement Ollama a dépassé le délai de progression ; les tokens LLM restent sans mesure. |
-| [12 · Agent](../labs/week-12-agentic-devops/README.md) | Lecture réelle sous identité limitée, cinq refus sur cinq et journal avant action. | Décision clavier réelle si souhaitée, revue et soutenance. |
+| [01 Culture DevOps](../labs/week-01-culture-devops/README.md) | API et tests OK, 5 stories prêtes à importer, definition of done | Notion, noms des rôles, lead time |
+| [02 Git et GitHub](../labs/week-02-git-github/README.md) | conflit, rebase, bisect et revert rejoués ; protection de `main` lue par l'API | capture des règles, revue croisée |
+| [03 CI](../labs/week-03-ci-github-actions/README.md) | matrice Python 3.11 et 3.12 ; vrai effet du cache mesuré | captures des runs rouge et vert |
+| [04 Docker](../labs/week-04-docker/README.md) | image sans root, Compose `healthy`, tailles comparées | captures Compose et GHCR |
+| [05 Kubernetes 1](../labs/week-05-kubernetes-1/README.md) | 2 pods, panne d'image diagnostiquée, retour arrière | capture des pods |
+| [06 Kubernetes 2](../labs/week-06-kubernetes-2/README.md) | HPA de 2 à 4 pods, sonde cassée puis réparée, chart Helm | capture du HPA |
+| [07 Terraform](../labs/week-07-terraform/README.md) | création, drift détecté, destruction, backend distant lu | aucun |
+| [08 Cloud et coûts](../labs/week-08-cloud-iam-finops/README.md) | bucket, politique IAM et tags obligatoires ; 36,92 contre 112,52 USD par mois | export du calculateur AWS |
+| [09 Observabilité](../labs/week-09-observability/README.md) | alerte déclenchée puis résolue, capture Grafana, postmortem | responsables et dates des actions |
+| [10 DevSecOps et GitOps](../labs/week-10-devsecops-gitops/README.md) | 53 alertes HIGH → 0 ; blocage démontré ; Argo CD ramène 5 pods à 2 | artefact SBOM, capture Synced, changement par PR |
+| [11 MLOps et LLMOps](../labs/week-11-mlops-llmops/README.md) | LLM local dans kind ; médiane de 18,3 s à 2,3 s | run GitHub du modèle |
+| [12 Agent](../labs/week-12-agentic-devops/README.md) | pod en échec diagnostiqué, injection sans effet, 5 attaques sur 5 refusées | accord au clavier, soutenance |
 
-## Vérifications transversales
+## 3. Solutions de remplacement utilisées
 
-Python 3.12.16. Ruff : All checks passed! Pytest : 11 passed, 1 warning. L’avertissement concerne le client de test FastAPI/Starlette. Le test du chemin d’approbation utilise des mocks ; aucun redémarrage réel n’a été approuvé par l’agent pendant le TP. Les déploiements et rollbacks des autres TP ont été exécutés comme opérations de laboratoire distinctes.
+| TP | Remplacement | Raison |
+|---|---|---|
+| 07, 08 | OpenTofu au lieu de Terraform | Terraform absent ; la fiche du TP7 l'accepte |
+| 08 | LocalStack 4.12.0 | la version actuelle exige un jeton. Le respect des droits IAM n'y a pas été testé |
+| 10 | Argo CD démontré sur `main` publique | la branche `tp/10` n'est pas publiée |
+| 11 | aucun Plan B nécessaire | Ollama fonctionne ; les mesures Iris du 23 décembre sont conservées |
+| 12 | **Plan B** : agent à règles fixes, sans LLM | prévu par la fiche |
 
-Les états initiaux et le plan figurent dans [AUDIT](AUDIT.md). Les tâches d’équipe, la procédure de publication, les captures et les contrôles distants sont dans [TODO-HUMAIN](TODO-HUMAIN.md). Aucune note sur 20 n’est attribuée : les fiches listent les livrables et la correction revient à l’enseignant.
+## 4. Les pièges, et ce qui a été fait
 
-## Ressources locales pour la démonstration
+| Piège | Réponse |
+|---|---|
+| TP3 : la matrice change le nom des contrôles | noms exacts vérifiés dans la protection de `main` |
+| TP4 : nom GHCR en minuscules | image publiée en minuscules, vérifiée (HTTP 200) |
+| TP5 à 12 : namespaces | application dans `capstone`, Terraform dans `capstone-tp07`, démo Argo CD dans `capstone-gitops-demo` |
+| TP7 : `destroy` supprimerait l'application | une règle refuse le nom `capstone` |
+| TP9 : alerte non chargée | fichier monté et cité dans `rule_files` |
+| TP10 : HPA contre Argo CD | pas de `replicas` dans Git, et `ignoreDifferences` |
+| TP12 : agent trop puissant | lecture seule, plus un redémarrage soumis à un accord au clavier |
 
-Le cluster kind-devops, la release capstone-helm-demo et la pile Compose capstone-labs-dec23 ont été créés pour ces essais. Ils restent disponibles pour les captures. Le Deployment Ollama a été réduit à zéro après son délai de progression. Le conteneur LocalStack du TP08 a été arrêté et retiré après destroy. Les kubeconfigs temporaires de l’agent se trouvent hors dépôt dans ~/.kube et leurs jetons expirent après une heure. Les bases de suivi et états locaux ne sont pas versionnés.
+## 5. Vérifications finales
+
+- Ruff et pytest sur **chacune** des 12 branches : aucun échec. Sur `tp/12` : 20 tests passés.
+- `actionlint`, `helm lint`, `tofu validate` et `docker compose config` : OK.
+- Manifestes acceptés par le cluster (`kubectl apply -k k8s --dry-run=server`).
+- Gitleaks sur toutes les branches : aucun secret trouvé. Trivy sur les configurations : aucune alerte HIGH ou CRITICAL, hors l'exception écrite `AWS-0132`.
+
+## 6. Questions probables à l'oral
+
+1. **Pourquoi pas de `replicas` dans le déploiement ?** Le HPA décide du nombre de pods. Deux chefs se contrediraient.
+2. **Pourquoi Alpine ?** Debian n'avait pas de correctif pour les 53 alertes. Alpine a moins de composants, donc moins de failles.
+3. **Pourquoi l'alerte attend-elle 5 minutes ?** Pour ignorer les pics brefs. En échange, on détecte plus tard.
+4. **Pourquoi le LLM était-il lent ?** Il utilisait plus de threads que les 2 CPU autorisés.
+5. **Que se passe-t-il si un log contient un ordre ?** Rien : l'agent l'affiche sans l'interpréter, et Kubernetes refuserait la suppression.
+
+## 7. État laissé sur la machine
+
+- Docker Desktop est démarré. Dans kind tournent l'application, Ollama et Argo CD.
+- Les piles et namespaces créés pour les essais sont supprimés. Les conteneurs et images d'avant ce travail sont conservés, mais `capstone-api:0.1` et `capstone-api:0.3` ont été reconstruites sous le même nom.
+- Tes modifications non commitées sont dans `git stash list`. L'ancien état des branches est sous `refs/backup/2026-12-24/`.
